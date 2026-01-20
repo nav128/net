@@ -1,0 +1,92 @@
+@page "/"
+@using NameListClient.Models
+@using NameListClient.Services
+@inject NameService NameService
+@inject NavigationManager Navigation
+
+<div class="container mt-5">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1>Name List</h1>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="/add" class="btn btn-primary">Add New Name</a>
+        </div>
+    </div>
+
+    @if (names == null & !string.IsNullOrEmpty(message))
+    {
+        <div class="alert alert-info">Loading names...</div>
+    }
+    else if (names.Count == 0)
+    {
+        <div class="alert alert-warning">No names found. <a href="/add">Add one now!</a></div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>First Name</th>
+                        <th>Last Name</th>
+                        <th>Email</th>
+                        <th>Created At</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var name in names)
+                    {
+                        <tr>
+                            <td>@name.Id</td>
+                            <td>@name.FirstName</td>
+                            <td>@name.LastName</td>
+                            <td>@(name.Email ?? "N/A")</td>
+                            <td>@name.CreatedAt.ToString("MM/dd/yyyy")</td>
+                            <td>
+                                <a href="/edit/@name.Id" class="btn btn-sm btn-warning">Edit</a>
+                                <button class="btn btn-sm btn-danger" @onclick="() => DeleteName(name.Id)">Delete</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(message))
+    {
+        <div class="alert alert-info mt-3">@message</div>
+    }
+</div>
+
+@code {
+    private List<Name>? names;
+    private string message = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadNames();
+    }
+
+    private async Task LoadNames()
+    {
+        names = await NameService.GetAllAsync();
+        Console.WriteLine(names);
+    }
+
+    private async Task DeleteName(int id)
+    {
+        if (await NameService.DeleteAsync(id))
+        {
+            message = "Name deleted successfully!";
+            await LoadNames();
+        }
+        else
+        {
+            message = "Error deleting name.";
+        }
+    }
+}

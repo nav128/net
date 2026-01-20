@@ -1,0 +1,30 @@
+# .NET
+bin/
+obj/
+*.dll
+*.exe
+*.pdb
+*.user
+*.suo
+.vs/
+.vscode/
+Debug/
+Release/
+**/Debug/
+**/Release/
+*.csproj.user
+
+# Node/npm (for front-end)
+node_modules/
+npm-debug.log
+yarn-error.log
+dist/
+build/
+
+# Environment
+.env
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db

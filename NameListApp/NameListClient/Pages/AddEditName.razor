@@ -1,0 +1,118 @@
+@page "/add"
+@page "/edit/{Id:int}"
+@using NameListClient.Models
+@using NameListClient.Services
+@using System.Text.Json
+
+@inject NameService NameService
+@inject NavigationManager Navigation
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-6">
+            <h1>@(Id == 0 ? "Add New Name" : "Edit Name")</h1>
+            
+            <EditForm Model="@name" OnValidSubmit="@HandleSubmit">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+
+                <div class="mb-3">
+                    <label for="firstName" class="form-label">First Name</label>
+                    <InputText id="firstName" class="form-control" @bind-Value="name.FirstName" placeholder="Enter first name" />
+                    <ValidationMessage For="@(() => name.FirstName)" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="lastName" class="form-label">Last Name</label>
+                    <InputText id="lastName" class="form-control" @bind-Value="name.LastName" placeholder="Enter last name" />
+                    <ValidationMessage For="@(() => name.LastName)" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email (Optional)</label>
+                    <InputText id="email" class="form-control" @bind-Value="name.Email" placeholder="Enter email" />
+                    <ValidationMessage For="@(() => name.Email)" />
+                </div>
+
+                <div class="mb-3">
+                    <button type="submit" class="btn btn-success me-2">@(Id == 0 ? "Add" : "Update")</button>
+                    <a href="/" class="btn btn-secondary">Cancel</a>
+                </div>
+            </EditForm>
+
+            @if (!string.IsNullOrEmpty(message))
+            {
+                <div class="alert alert-danger mt-3">@message</div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    public Name name = new Name();
+    private string message = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Id != 0)
+        {
+            Console.WriteLine("Got " + Id);
+            var existingName = await NameService.GetByIdAsync(Id);
+            if (existingName != null)
+            {
+                name = existingName;
+                Console.WriteLine("Editing " + JsonSerializer.Serialize(name));
+            }
+            else
+            {
+                message = "Name not found.";
+            }
+        }
+    }
+
+    private async Task HandleSubmit()
+    {
+        if (string.IsNullOrWhiteSpace(name.FirstName) || string.IsNullOrWhiteSpace(name.LastName))
+        {
+            message = "First Name and Last Name are required.";
+            return;
+        }
+
+        try
+        {
+            if (Id == 0)
+            {
+                // Add new
+                var result = await NameService.AddAsync(name);
+                if (result != null)
+                {
+                    Navigation.NavigateTo("/");
+                }
+                else
+                {
+                    message = "Error adding name.";
+                }
+            }
+            else
+            {
+                // Update existing
+                var result = await NameService.UpdateAsync(Id, name);
+                if (result != null)
+                {
+                    Navigation.NavigateTo("/");
+                }
+                else
+                {
+                    message = "Error updating name.";
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            message = $"Error: {ex.Message}";
+        }
+    }
+}
