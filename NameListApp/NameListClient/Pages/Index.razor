@@ -4,7 +4,7 @@
 @inject NameService NameService
 @inject NavigationManager Navigation
 
-<div class="container mt-5">
+<div class="container mt-5 table-view">
     <div class="row mb-4">
         <div class="col-md-8">
             <h1>Name List</h1>
@@ -14,14 +14,19 @@
         </div>
     </div>
 
-    @if (names == null & !string.IsNullOrEmpty(message))
+    @if (names == null & string.IsNullOrEmpty(message))
     {
         <div class="alert alert-info">Loading names...</div>
     }
-    else if (names.Count == 0)
+    else if (!string.IsNullOrEmpty(message) && (names == null || names.Count == 0))
+    {
+        <div class="alert alert-info">@message</div>
+    }
+    else if (names?.Count == 0)
     {
         <div class="alert alert-warning">No names found. <a href="/add">Add one now!</a></div>
     }
+
     else
     {
         <div class="table-responsive">
