@@ -1,8 +1,13 @@
 @page "/"
 @using NameListClient.Models
 @using NameListClient.Services
+@using NameListClient.Components
 @inject NameService NameService
-@inject NavigationManager Navigation
+
+@if (isModalOpen)
+{
+    <AddEditNameModal EditingName="@editingName" OnClose="@CloseModal" OnSuccess="@OnModalSuccess" />
+}
 
 <div class="container mt-5 table-view">
     <div class="row mb-4">
@@ -10,11 +15,11 @@
             <h1>Name List</h1>
         </div>
         <div class="col-md-4 text-end">
-            <a href="/add" class="btn btn-primary">Add New Name</a>
+            <button class="btn btn-primary" @onclick="() => OpenModalForAdd()">Add New Name</button>
         </div>
     </div>
 
-    @if (names == null & string.IsNullOrEmpty(message))
+    @if (names == null && string.IsNullOrEmpty(message))
     {
         <div class="alert alert-info">Loading names...</div>
     }
@@ -24,9 +29,8 @@
     }
     else if (names?.Count == 0)
     {
-        <div class="alert alert-warning">No names found. <a href="/add">Add one now!</a></div>
+        <div class="alert alert-warning">No names found. <button class="btn btn-link" @onclick="() => OpenModalForAdd()">Add one now!</button></div>
     }
-
     else
     {
         <div class="table-responsive">
@@ -51,7 +55,7 @@
                             <td>@(name.Email ?? "N/A")</td>
                             <td>@name.CreatedAt.ToString("MM/dd/yyyy")</td>
                             <td>
-                                <a href="/edit/@name.Id" class="btn btn-sm btn-warning">Edit</a>
+                                <button class="btn btn-sm btn-warning" @onclick="() => OpenModalForEdit(name)">Edit</button>
                                 <button class="btn btn-sm btn-danger" @onclick="() => DeleteName(name.Id)">Delete</button>
                             </td>
                         </tr>
@@ -60,16 +64,13 @@
             </table>
         </div>
     }
-
-    @if (!string.IsNullOrEmpty(message))
-    {
-        <div class="alert alert-info mt-3">@message</div>
-    }
 </div>
 
 @code {
     private List<Name>? names;
     private string message = string.Empty;
+    private bool isModalOpen = false;
+    private Name? editingName = null;
 
     protected override async Task OnInitializedAsync()
     {
@@ -79,7 +80,33 @@
     private async Task LoadNames()
     {
         names = await NameService.GetAllAsync();
-        Console.WriteLine(names);
+    }
+
+    private void OpenModalForAdd()
+    {
+        editingName = null;
+        isModalOpen = true;
+    }
+
+    private void OpenModalForEdit(Name nameToEdit)
+    {
+        if (nameToEdit != null)
+        {
+            editingName = new Name(nameToEdit);
+            isModalOpen = true;
+        }
+    }
+
+    private Task CloseModal()
+    {
+        isModalOpen = false;
+        editingName = null;
+    }
+
+    private async Task OnModalSuccess()
+    {
+        await LoadNames();
+        message = editingName?.Id == 0 ? "Name added successfully!" : "Name updated successfully!";
     }
 
     private async Task DeleteName(int id)
