@@ -8,9 +8,9 @@ obj/
 *.suo
 .vs/
 .vscode/
-Debug/
+obj/
 Release/
-**/Debug/
+**/obj/
 **/Release/
 *.csproj.user
 
