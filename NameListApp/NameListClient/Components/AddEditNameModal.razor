@@ -87,27 +87,27 @@
             if (name.Id == 0)
             {
                 var result = await NameService.AddAsync(name);
-                if (result != null)
+                if (result.Success)
                 {
                     await OnSuccess.InvokeAsync();
                     await OnClose.InvokeAsync();
                 }
                 else
                 {
-                    message = "Error adding name.";
+                    message = result.Error ?? "Error adding name.";
                 }
             }
             else
             {
                 var result = await NameService.UpdateAsync(name.Id, name);
-                if (result != null)
+                if (result.Success)
                 {
                     await OnSuccess.InvokeAsync();
                     await OnClose.InvokeAsync();
                 }
                 else
                 {
-                    message = "Error updating name.";
+                    message = result.Error ?? "Error updating name.";
                 }
             }
         }

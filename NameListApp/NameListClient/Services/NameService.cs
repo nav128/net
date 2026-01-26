@@ -13,73 +13,73 @@ namespace NameListClient.Services
             _httpClient = httpClient;
         }
 
-        public async Task<List<Name>?> GetAllAsync()
+        public async Task<ApiResult<List<Name>>> GetAllAsync()
         {
             try
             {
-                return await _httpClient.GetFromJsonAsync<List<Name>>(ApiUrl);
+                var names = await _httpClient.GetFromJsonAsync<List<Name>>(ApiUrl);
+                return new ApiResult<List<Name>> { Data = names, Success = true };
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error fetching names: {ex.Message}");
-                return null;
+                return new ApiResult<List<Name>> { Success = false, Error = $"Error loading names: {ex.Message}" };
             }
         }
 
-        public async Task<Name?> GetByIdAsync(int id)
+        public async Task<ApiResult<Name>> GetByIdAsync(int id)
         {
             try
             {
-                return await _httpClient.GetFromJsonAsync<Name>($"{ApiUrl}/{id}");
+                var name = await _httpClient.GetFromJsonAsync<Name>($"{ApiUrl}/{id}");
+                return new ApiResult<Name> { Data = name, Success = true };
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error fetching name: {ex.Message}");
-                return null;
+                return new ApiResult<Name> { Success = false, Error = $"Error loading name: {ex.Message}" };
             }
         }
 
-        public async Task<Name?> AddAsync(Name name)
+        public async Task<ApiResult<Name>> AddAsync(Name name)
         {
             try
             {
                 var response = await _httpClient.PostAsJsonAsync(ApiUrl, name);
                 response.EnsureSuccessStatusCode();
-                return await response.Content.ReadFromJsonAsync<Name>();
+                var result = await response.Content.ReadFromJsonAsync<Name>();
+                return new ApiResult<Name> { Data = result, Success = true };
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error adding name: {ex.Message}");
-                return null;
+                return new ApiResult<Name> { Success = false, Error = $"Error adding name: {ex.Message}" };
             }
         }
 
-        public async Task<Name?> UpdateAsync(int id, Name name)
+        public async Task<ApiResult<Name>> UpdateAsync(int id, Name name)
         {
             try
             {
                 var response = await _httpClient.PutAsJsonAsync($"{ApiUrl}/{id}", name);
                 response.EnsureSuccessStatusCode();
-                return await response.Content.ReadFromJsonAsync<Name>();
+                var result = await response.Content.ReadFromJsonAsync<Name>();
+                return new ApiResult<Name> { Data = result, Success = true };
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error updating name: {ex.Message}");
-                return null;
+                return new ApiResult<Name> { Success = false, Error = $"Error updating name: {ex.Message}" };
             }
         }
 
-        public async Task<bool> DeleteAsync(int id)
+        public async Task<ApiResult<bool>> DeleteAsync(int id)
         {
             try
             {
                 var response = await _httpClient.DeleteAsync($"{ApiUrl}/{id}");
-                return response.IsSuccessStatusCode;
+                response.EnsureSuccessStatusCode();
+                return new ApiResult<bool> { Data = true, Success = true };
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error deleting name: {ex.Message}");
-                return false;
+                return new ApiResult<bool> { Success = false, Error = $"Error deleting name: {ex.Message}" };
             }
         }
     }

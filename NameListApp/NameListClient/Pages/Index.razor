@@ -10,6 +10,14 @@
 }
 
 <div class="container mt-5 table-view">
+    @if (!string.IsNullOrEmpty(message))
+    {
+        <div class="alert alert-info alert-dismissible fade show" role="alert">
+            @message
+            <button type="button" class="btn-close" @onclick="() => message = string.Empty"></button>
+        </div>
+    }
+
     <div class="row mb-4">
         <div class="col-md-8">
             <h1>Name List</h1>
@@ -19,19 +27,16 @@
         </div>
     </div>
 
-    @if (names == null && string.IsNullOrEmpty(message))
+    @if (isLoading)
     {
         <div class="alert alert-info">Loading names...</div>
     }
-    else if (!string.IsNullOrEmpty(message) && (names == null || names.Count == 0))
-    {
-        <div class="alert alert-info">@message</div>
-    }
+    
     else if (names?.Count == 0)
     {
         <div class="alert alert-warning">No names found. <button class="btn btn-link" @onclick="() => OpenModalForAdd()">Add one now!</button></div>
     }
-    else
+    else if (names != null)
     {
         <div class="table-responsive">
             <table class="table table-striped table-hover">
@@ -70,6 +75,7 @@
     private List<Name>? names;
     private string message = string.Empty;
     private bool isModalOpen = false;
+    private bool isLoading = false;
     private Name? editingName = null;
 
     protected override async Task OnInitializedAsync()
@@ -79,7 +85,18 @@
 
     private async Task LoadNames()
     {
-        names = await NameService.GetAllAsync();
+        isLoading = true;
+        var result = await NameService.GetAllAsync();
+        if (result.Success)
+        {
+            names = result.Data;
+        }
+        else
+        {
+            message = result.Error ?? "Error loading names.";
+            names = null;
+        }
+        isLoading = false;
     }
 
     private void OpenModalForAdd()
@@ -92,12 +109,16 @@
     {
         if (nameToEdit != null)
         {
-            editingName = new Name(nameToEdit);
+            editingName = new Name();
+            editingName.Id = nameToEdit.Id;
+            editingName.FirstName = nameToEdit.FirstName;
+            editingName.LastName = nameToEdit.LastName;
+            editingName.Email = nameToEdit.Email;
             isModalOpen = true;
         }
     }
 
-    private Task CloseModal()
+    private async Task CloseModal()
     {
         isModalOpen = false;
         editingName = null;
@@ -111,14 +132,15 @@
 
     private async Task DeleteName(int id)
     {
-        if (await NameService.DeleteAsync(id))
+        var result = await NameService.DeleteAsync(id);
+        if (result.Success)
         {
             message = "Name deleted successfully!";
             await LoadNames();
         }
         else
         {
-            message = "Error deleting name.";
+            message = result.Error ?? "Error deleting name.";
         }
     }
 }
