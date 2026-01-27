@@ -5,7 +5,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container
 builder.Services.AddDbContext<NameListContext>(options =>
-    options.UseSqlServer("Server=localhost\\SQLEXPRESS;Database=NameListDb;Integrated Security=true;TrustServerCertificate=true;"));
+    options.UseSqlServer("Server=localhost\\SQLEXPRESS;Database=NameListDba;Integrated Security=true;TrustServerCertificate=true;"));
 
 builder.Services.AddScoped<INameRepository, NameRepository>();
 
