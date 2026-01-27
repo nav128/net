@@ -54,6 +54,19 @@ namespace NameListClient.Services
             }
         }
 
+        public async Task<ApiResult<List<Name>>> AddRangeAsync()
+        {
+            try
+            {
+                var response = await _httpClient.PostAsJsonAsync($"{ApiUrl}/add_dummy", new { });
+                response.EnsureSuccessStatusCode();
+                return new ApiResult<List<Name>> { Success = true };
+            }
+            catch (Exception ex)
+            {
+                return new ApiResult<List<Name>> { Success = false, Error = $"Error adding names: {ex.Message}" };
+            }
+        }
         public async Task<ApiResult<Name>> UpdateAsync(int id, Name name)
         {
             try

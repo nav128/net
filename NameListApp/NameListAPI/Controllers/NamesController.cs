@@ -15,17 +15,28 @@ namespace NameListAPI.Controllers
             _repository = repository;
         }
 
-        [HttpGet("adddd")]
-        public async Task<ActionResult<Name>> Addbyget()
+        [HttpPost("add_dummy")]
+        public async Task<ActionResult<Name>> AddDummy()
         {
-            var name = new Name
+
+            var names = new List<Name>
             {
-                FirstName = "dfdf",
-                LastName = "ggggg"
+                new Name { FirstName = "Yael", LastName = "Cohen", Email = "yael.cohen@example.com" },
+                new Name { FirstName = "Eli", LastName = "Levi", Email = "eli.levi@example.com" },
+                new Name { FirstName = "Tamar", LastName = "Ben-David", Email = "tamar.bendavid@example.com" },
+                new Name { FirstName = "Noam", LastName = "Shalev", Email = "noam.shalev@example.com" },
+                new Name { FirstName = "Roni", LastName = "Barak", Email = "roni.barak@example.com" },
+                new Name { FirstName = "Lior", LastName = "Peretz", Email = "lior.peretz@example.com" },
+                new Name { FirstName = "Michal", LastName = "Levi", Email = "michal.levi@example.com" },
+                new Name { FirstName = "Itai", LastName = "Cohen", Email = "itai.cohen@example.com" },
+                new Name { FirstName = "Shira", LastName = "Azoulay", Email = "shira.azoulay@example.com" },
+                new Name { FirstName = "Yonatan", LastName = "Biton", Email = "yonatan.biton@example.com" }
             };
-            var created = await _repository.AddAsync(name);
-            return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+
+            var created = await _repository.AddRangeAsync(names);
+            return CreatedAtAction(nameof(GetById), names.Select(n => n.Id).ToList(), new {});
         }
+    
 
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Name>>> GetAll()

@@ -10,6 +10,7 @@ namespace NameListAPI.Data
         Task<Name> AddAsync(Name name);
         Task<Name?> UpdateAsync(int id, Name name);
         Task<bool> DeleteAsync(int id);
+        Task<List<Name>> AddRangeAsync(List<Name> names);
     }
 
     public class NameRepository : INameRepository
@@ -36,6 +37,13 @@ namespace NameListAPI.Data
             _context.Names.Add(name);
             await _context.SaveChangesAsync();
             return name;
+        }
+
+        public async Task<List<Name>> AddRangeAsync(List<Name> names)
+        {
+            _context.Names.AddRange(names);
+            await _context.SaveChangesAsync();
+            return names;
         }
 
         public async Task<Name?> UpdateAsync(int id, Name name)

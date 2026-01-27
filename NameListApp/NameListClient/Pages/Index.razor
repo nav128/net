@@ -20,7 +20,7 @@
 
     <div class="row mb-4">
         <div class="col-md-8">
-            <h1>Name List</h1>
+            <div><h2>Name List</h2></div>
         </div>
         <div class="col-md-4 text-end">
             <button class="btn btn-primary" @onclick="() => OpenModalForAdd()">Add New Name</button>
@@ -34,7 +34,10 @@
     
     else if (names?.Count == 0)
     {
-        <div class="alert alert-warning">No names found. <button class="btn btn-link" @onclick="() => OpenModalForAdd()">Add one now!</button></div>
+        <div class="alert alert-warning">No names found. 
+            <button class="btn btn-link" @onclick="() => OpenModalForAdd()">Add one now!</button>
+            <button class="btn btn-link" @onclick="() => PopulateNamesList()">Or populate with sample names.</button>
+            </div>
     }
     else if (names != null)
     {
@@ -97,6 +100,21 @@
             names = null;
         }
         isLoading = false;
+    }
+
+    private async void PopulateNamesList()
+    {
+        var res = await NameService.AddRangeAsync();
+        if (res.Success)
+        {
+            await LoadNames();
+            message = "Names populated successfully!";
+        }
+        else
+        {
+            message = res.Error ?? "Error populating names.";
+        }
+
     }
 
     private void OpenModalForAdd()
