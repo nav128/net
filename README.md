@@ -1,8 +1,8 @@
 
-This project is was made for educational purposes, the skeleton was written by github copilot.
+This project was made for educational purposes, the skeleton was written by github copilot.
 The bug fixes and adjusments, were made by human - reading and understanding the code and environment.
 A native (?) mssql local server, was used for db.
-The following was written by AI, and was review and approved by human.
+The following was written by AI, and was reviewd and approved by human.
  ------- 
 # Name List Application
 A full-stack .NET application with an ASP.NET Core Web API backend and Blazor WebAssembly frontend for managing a list of names with CRUD operations.
@@ -53,7 +53,7 @@ NameListApp/
 ### 1. Navigate to the project folder
 
 ```bash
-cd c:\Users\Yoga\Desktop\nn\Software\net\NameListApp
+cd {PATH IN YOUR MACHINE}\NameListApp
 ```
 
 ### 2. Restore NuGet packages
